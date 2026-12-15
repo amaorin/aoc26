@@ -92,8 +92,8 @@ main(int argc, char** argv)
 		part2_result *= bot3[i][0];
 	}
 
-	printf("Part 1: %lu\n", part1_result);
-	printf("Part 2: %lu\n", part2_result);
+	printf("Part 2: %lu\n", part1_result);
+	printf("Part 1: %lu\n", part2_result);
 
 	return 0;
 }

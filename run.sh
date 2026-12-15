@@ -27,10 +27,7 @@ fi
 mkdir -p build
 cd build
 
-WARN_OPTS=(-Wall -Wextra -Wshadow -Wno-unused-parameter -Wno-bitwise-instead-of-logical)
-DEBUG_OPTS=(-O0 -ggdb)
-
-clang ${WARN_OPTS[@]} ${DEBUG_OPTS[@]} -I../.. -lm -o day$day ../main.c
+../../build.sh $1
 
 cd ..
 build/day$day $input
