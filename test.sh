@@ -18,7 +18,7 @@ fi
 
 cd $day
 
-	../build.sh $1
+../build.sh $1
 
 expect()
 {
