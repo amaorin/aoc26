@@ -127,6 +127,27 @@ String_Equal(String a, String b)
 }
 
 bool
+String_HasPrefix(String string, String prefix)
+{
+	if (string.len < prefix.len) return false;
+	String to_length = (String){ .data = string.data, .len = prefix.len };
+	return String_Equal(to_length, prefix);
+}
+
+bool
+String_EatPrefix(String* input, String prefix)
+{
+	if (String_HasPrefix(*input, prefix))
+	{
+		input->data += prefix.len;
+		input->len  -= prefix.len;
+		return true;
+	}
+
+	return false;
+}
+
+bool
 String_EatU64(String* string, u64* result)
 {
 	if (string->len == 0)
