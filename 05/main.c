@@ -313,10 +313,42 @@ Part1(String input)
 	return sum;
 }
 
+void
+Part2Visitor(Instruction* instructions, umm instructions_len, u8* visited, umm acc, umm i)
+{
+	umm acc_i = Apply(instructions[i], acc);
+
+	if (acc_i >= 10000) return;
+
+	visited[acc_i] = 1;
+
+	for (umm j = 0; j < instructions_len; ++j)
+	{
+		Part2Visitor(instructions, instructions_len, visited, acc_i, j);
+	}
+}
+
 umm
 Part2(String input)
 {
-	return 0;
+	umm instructions_len = 0;
+	Instruction* instructions = ParseInstructions(input, &instructions_len);
+
+	u8 visited[10000] = {0};
+
+	for (umm i = 0; i < instructions_len; ++i)
+	{
+		Part2Visitor(instructions, instructions_len, &visited[0], 0, i);
+	}
+
+	umm sum = 0;
+
+	for (umm i = 0; i < ARRAY_LEN(visited); ++i)
+	{
+		sum += (visited[i] ? i : 0);
+	}
+
+	return sum;
 }
 
 int
