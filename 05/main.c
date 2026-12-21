@@ -320,6 +320,7 @@ Part2Visitor(Instruction* instructions, umm instructions_len, u8* visited, umm a
 
 	if (acc_i >= 10000) return;
 
+	if (visited[acc_i]) return;
 	visited[acc_i] = 1;
 
 	for (umm j = 0; j < instructions_len; ++j)
