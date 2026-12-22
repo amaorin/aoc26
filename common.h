@@ -126,6 +126,23 @@ String_Equal(String a, String b)
 	return true;
 }
 
+String
+String_Advance(String string, umm n)
+{
+	String result = {
+		.data = string.data + n,
+		.len  = string.len - n
+	};
+
+	if (string.len < n)
+	{
+		result.data = 0;
+		result.len  = 0;
+	}
+
+	return result;
+}
+
 bool
 String_HasPrefix(String string, String prefix)
 {
@@ -139,8 +156,7 @@ String_EatPrefix(String* input, String prefix)
 {
 	if (String_HasPrefix(*input, prefix))
 	{
-		input->data += prefix.len;
-		input->len  -= prefix.len;
+		*input = String_Advance(*input, prefix.len);
 		return true;
 	}
 
@@ -193,8 +209,7 @@ String_EatU64(String* string, u64* result)
 
 	*result = value;
 
-	string->data += i;
-	string->len  -= i;
+	*string = String_Advance(*string, i);
 
 	return true;
 }
@@ -205,7 +220,7 @@ String_SkipWhitespace(String input)
 	umm to_skip = 0;
 	while (to_skip < input.len && (u8)(input.data[to_skip]-1) < (u8)0x20) ++to_skip;
 
-	return (String){ .data = input.data + to_skip, .len = input.len - to_skip };
+	return String_Advance(input, to_skip);
 }
 
 String
@@ -231,5 +246,9 @@ LoadInput(int argc, char** argv)
 
 	fclose(file);
 
-	return (String){ .data = memory, .len = size };
+	String input = (String){ .data = memory, .len = size };
+
+	if (input.len > 0 && input.data[input.len-1] == '\n') --input.len;
+
+	return input;
 }

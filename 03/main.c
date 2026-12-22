@@ -35,77 +35,6 @@ Part1(String input, umm width, umm height, umm stride)
 	return square_count;
 }
 
-/*
-
-	0...1  0 0,0   0,0
-	.....  1 4,0   4,0    s - d, d
-	.....  2 0,4   0,4       -d, s - d
-	.....  3 4,4   4,4  s - 2*d, s
-	2...3
-
-	.0...  0 1,0   0,0
-	....1  1 4,1   3,1
-	.....  2 0,3  -1,3
-	2....  3 3,4   2,4
-	...3.
-
-	..0..  0 2,0   0,0
-	.....  1 4,2   2,2
-	2...1  2 0,2  -2,2
-	.....  3 2,4   0,4
-	..3..
-
-	...0.  0 3,0   0,0
-	2....  1 4,3   1,3
-	.....  2 0,1  -3,1
-	....1  3 1,4  -2,4
-	.3...
-
-*/
-
-umm
-Part2Diagram(String input, smm width, smm height, smm stride)
-{
-	smm s  = 7;
-
-	for (smm d = 0; d < s; ++d)
-	{
-		printf("\n%ld v-v-v-v-v-v-v-v-v-v-v-v-v-v-v-v\n", d);
-
-		for (smm y = -height*2; y < height + height*2; ++y)
-		{
-			for (smm x = -width*2; x < width + width*2; ++x)
-			{
-				/*
-				smm corners[][2] = {
-					[0] = { cx + d,     cy         },
-					[1] = { cx,         cy + s - d },
-					[2] = { cx + s,     cy + d     },
-					[3] = { cx + s - d, cy + s     },
-				};
-				*/
-
-				smm corners[][2] = {
-					[0] = {       0,     0 },
-					[1] = {      -d, s - d },
-					[2] = {   s - d,     d },
-					[3] = { s - 2*d,     s },
-				};
-
-				bool is_corner = false;
-				for (umm i = 0; i < ARRAY_LEN(corners); ++i) is_corner = (is_corner || (x == corners[i][0] && y == corners[i][1]));
-
-				if (is_corner) printf("\033[0;32m@\033[0;0m");
-				else           printf((y >= 0 && y <= s && x >= 0 && x <= s ? "." : " "));
-			}
-
-			printf("\n");
-		}
-	}
-
-	return 0;
-}
-
 umm
 Part2(String input, smm width, smm height, smm stride)
 {
@@ -164,7 +93,7 @@ main(int argc, char** argv)
 	for (umm i = 0; i < input.len && input.data[i] != '\n'; ++i) ++width;
 
 	umm stride = width + 1;
-	umm height = input.len / stride;
+	umm height = (input.len + sizeof('\n')) / stride;
 
 	umm part1_result = Part1(input, width, height, stride);
 	umm part2_result = Part2(input, (smm)width, (smm)height, (smm)stride);
@@ -173,3 +102,72 @@ main(int argc, char** argv)
 
 	return 0;
 }
+
+/*
+
+// 0...1  0 0,0   0,0
+// .....  1 4,0   4,0    s - d, d
+// .....  2 0,4   0,4       -d, s - d
+// .....  3 4,4   4,4  s - 2*d, s
+// 2...3
+// 
+// .0...  0 1,0   0,0
+// ....1  1 4,1   3,1
+// .....  2 0,3  -1,3
+// 2....  3 3,4   2,4
+// ...3.
+// 
+// ..0..  0 2,0   0,0
+// .....  1 4,2   2,2
+// 2...1  2 0,2  -2,2
+// .....  3 2,4   0,4
+// ..3..
+// 
+// ...0.  0 3,0   0,0
+// 2....  1 4,3   1,3
+// .....  2 0,1  -3,1
+// ....1  3 1,4  -2,4
+// .3...
+
+
+umm
+Part2Diagram(String input, smm width, smm height, smm stride)
+{
+	smm s  = 7;
+
+	for (smm d = 0; d < s; ++d)
+	{
+		printf("\n%ld v-v-v-v-v-v-v-v-v-v-v-v-v-v-v-v\n", d);
+
+		for (smm y = -height*2; y < height + height*2; ++y)
+		{
+			for (smm x = -width*2; x < width + width*2; ++x)
+			{
+//			smm corners[][2] = {
+//				[0] = { cx + d,     cy         },
+//				[1] = { cx,         cy + s - d },
+//				[2] = { cx + s,     cy + d     },
+//				[3] = { cx + s - d, cy + s     },
+//			};
+
+				smm corners[][2] = {
+					[0] = {       0,     0 },
+					[1] = {      -d, s - d },
+					[2] = {   s - d,     d },
+					[3] = { s - 2*d,     s },
+				};
+
+				bool is_corner = false;
+				for (umm i = 0; i < ARRAY_LEN(corners); ++i) is_corner = (is_corner || (x == corners[i][0] && y == corners[i][1]));
+
+				if (is_corner) printf("\033[0;32m@\033[0;0m");
+				else           printf((y >= 0 && y <= s && x >= 0 && x <= s ? "." : " "));
+			}
+
+			printf("\n");
+		}
+	}
+
+	return 0;
+}
+*/

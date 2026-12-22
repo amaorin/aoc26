@@ -4,7 +4,6 @@ int
 main(int argc, char** argv)
 {
 	String input = LoadInput(argc, argv);
-	if (input.len > 0 && input.data[input.len-1] == '\n') --input.len;
 
 	u8 colors[256] = {
 		['r'] = 0,
