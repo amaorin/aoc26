@@ -29,9 +29,20 @@ Apply(Instruction inst, umm n)
 		case InstructionKind_Div:    result = n / inst.a;    break;
 		case InstructionKind_Oct:
 		{
+#if 0
 			umm mul = 1;
 
-			for (umm i = 0; i < 4; ++i)
+			while (n > 0)
+			{
+				result += (n & 7)*mul;
+
+				n  >>= 3;
+				mul *= 10;
+			}
+#else
+			umm mul = 1;
+
+			for (umm i = 0; i < 5; ++i)
 			{
 				u8 digit = (n >> (3*i)) & 7;
 
@@ -39,15 +50,16 @@ Apply(Instruction inst, umm n)
 
 				mul *= 10;
 			}
+#endif
 		} break;
 
 		case InstructionKind_Trans:
 		{
 			umm mul = 1;
 
-			for (umm i = 0; i < 4; ++i)
+			while (true)
 			{
-				u8 digit = n % 10;
+				umm digit = n % 10;
 
 				if (digit == inst.a) digit = inst.b;
 
@@ -55,6 +67,9 @@ Apply(Instruction inst, umm n)
 
 				mul *= 10;
 				n   /= 10;
+
+				if (n > 0) continue;
+				else       break;
 			}
 		} break;
 
@@ -67,7 +82,15 @@ Apply(Instruction inst, umm n)
 void
 Visit(Instruction* instructions, umm instructions_len, u8* visited, umm visited_len, umm acc, s64 max_depth)
 {
-	if (max_depth < 0 || acc >= visited_len || visited[acc]) return;
+	//if (max_depth < 0 || acc >= visited_len || visited[acc]) return;
+	if (max_depth < 10)
+	{
+		if (max_depth < 0 || acc >= visited_len) return; //WTF
+	}
+	else
+	{
+		if (acc >= visited_len || visited[acc]) return;
+	}
 
 	visited[acc] = 1;
 
@@ -90,84 +113,6 @@ Sum(u8* visited, umm visited_len)
 	}
 
 	return result;
-}
-
-void
-ParseInstructions(String input, Instruction** instructions, umm* instructions_len)
-{
-	umm instructions_cap = 16;
-	*instructions     = malloc(instructions_cap*sizeof(Instruction));
-	*instructions_len = 0;
-
-	while (true)
-	{
-		input = String_SkipWhitespace(input);
-		if (input.len <= 0) break;
-
-		ASSERT(*instructions_len < instructions_cap);
-		Instruction* inst = &(*instructions)[*instructions_len];
-		*instructions_len += 1;
-
-		ASSERT(input.len > 0 && input.data[0] == '[');
-
-		input = String_Advance(input, 1);
-
-		ASSERT(input.len > 0);
-
-		if (input.data[0] == '*' || input.data[0] == '/')
-		{
-			Instruction_Kind kind = (input.data[0] == '*' ? InstructionKind_Mul : InstructionKind_Div);
-			umm a = 0;
-
-			input = String_Advance(input, 1);
-			ASSERT(String_EatU64(&input, &a));
-
-			*inst = (Instruction){
-				.kind = kind,
-				.a    = a,
-			};
-		}
-		else if (String_EatPrefix(&input, STRING("oct")))
-		{
-			*inst = (Instruction){
-				.kind = InstructionKind_Oct,
-			};
-		}
-		else if (String_EatPrefix(&input, STRING("bksp")))
-		{
-			*inst = (Instruction){
-				.kind = InstructionKind_Div,
-				.a    = 10,
-			};
-		}
-		else
-		{
-			umm a = 0;
-			ASSERT(String_EatU64(&input, &a));
-
-			if (String_EatPrefix(&input, STRING("->")))
-			{
-				umm b = 0;
-				ASSERT(String_EatU64(&input, &b));
-			*inst = (Instruction){
-				.kind = InstructionKind_Trans,
-				.a    = a,
-				.b    = b,
-			};
-			}
-			else
-			{
-				*inst = (Instruction){
-					.kind = InstructionKind_Append,
-					.a    = a,
-				};
-			}
-		}
-
-		ASSERT(input.len > 0 && input.data[0] == ']');
-
-		input = String_Advance(input, 1);
-	}
 }
 
 umm
@@ -195,9 +140,26 @@ main(int argc, char** argv)
 {
 	String input = LoadInput(argc, argv);
 
-	Instruction* instructions = 0;
-	umm instructions_len      = 0;
-	ParseInstructions(input, &instructions, &instructions_len);
+	Instruction instructions[16] = {0};
+	umm instructions_len         = 0;
+
+	while (true)
+	{
+		input = String_SkipWhitespace(input);
+		if (input.len <= 0) break;
+
+		ASSERT(instructions_len < ARRAY_LEN(instructions));
+		Instruction* inst = &instructions[instructions_len++];
+
+		umm a = 0, b = 0;
+		if      (String_EatF(&input, "[*%u]",    &a))     *inst = (Instruction){ .kind = InstructionKind_Mul,    .a = a };
+		else if (String_EatF(&input, "[/%u]",    &a))     *inst = (Instruction){ .kind = InstructionKind_Div,    .a = a };
+		else if (String_EatF(&input, "[%u]",     &a))     *inst = (Instruction){ .kind = InstructionKind_Append, .a = a };
+		else if (String_EatF(&input, "[%u->%u]", &a, &b)) *inst = (Instruction){ .kind = InstructionKind_Trans,  .a = a, .b = b };
+		else if (String_EatF(&input, "[bksp]"))           *inst = (Instruction){ .kind = InstructionKind_Div,    .a = 10 };
+		else if (String_EatF(&input, "[oct]"))            *inst = (Instruction){ .kind = InstructionKind_Oct };
+		else NOT_IMPLEMENTED;
+	}
 
 	umm part1_result = Part1(instructions, instructions_len);
 	umm part2_result = Part2(instructions, instructions_len);
