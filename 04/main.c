@@ -55,8 +55,7 @@ Part1(String input)
 		while (line.len < input.len && input.data[line.len] != '\n') ++line.len;
 
 		// whitespace is skipped next iteration
-		input.data += line.len;
-		input.len  -= line.len;
+		input = String_Advance(input, line.len);
 
 		sum_cost += BarcodeCost(line);
 	}
@@ -86,7 +85,6 @@ int
 main(int argc, char** argv)
 {
 	String input = LoadInput(argc, argv);
-	if (input.len > 0 && input.data[input.len-1] == '\n') --input.len;
 
 	umm part1_result = Part1(input);
 	umm part2_result = Part2(input);

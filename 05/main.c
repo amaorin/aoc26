@@ -29,7 +29,6 @@ Apply(Instruction inst, umm n)
 		case InstructionKind_Div:    result = n / inst.a;    break;
 		case InstructionKind_Oct:
 		{
-#if 0
 			umm mul = 1;
 
 			while (n > 0)
@@ -39,18 +38,6 @@ Apply(Instruction inst, umm n)
 				n  >>= 3;
 				mul *= 10;
 			}
-#else
-			umm mul = 1;
-
-			for (umm i = 0; i < 5; ++i)
-			{
-				u8 digit = (n >> (3*i)) & 7;
-
-				result += digit*mul;
-
-				mul *= 10;
-			}
-#endif
 		} break;
 
 		case InstructionKind_Trans:
@@ -79,35 +66,30 @@ Apply(Instruction inst, umm n)
 	return result;
 }
 
-void
-Visit(Instruction* instructions, umm instructions_len, u8* visited, umm visited_len, umm acc, s64 max_depth)
+umm
+Part1(Instruction* instructions, umm instructions_len)
 {
-	//if (max_depth < 0 || acc >= visited_len || visited[acc]) return;
-	if (max_depth < 10)
-	{
-		if (max_depth < 0 || acc >= visited_len) return; //WTF
-	}
-	else
-	{
-		if (acc >= visited_len || visited[acc]) return;
-	}
-
-	visited[acc] = 1;
+	u8 visited[10000] = {0};
 
 	for (umm i = 0; i < instructions_len; ++i)
 	{
-		umm acc_i = Apply(instructions[i], acc);
-		
-		Visit(instructions, instructions_len, visited, visited_len, acc_i, max_depth-1);
-	}
-}
+		for (umm j = 0; j < instructions_len; ++j)
+		{
+			for (umm k = 0; k < instructions_len; ++k)
+			{
+				umm acc = 0;
+				acc = Apply(instructions[i], acc);
+				acc = Apply(instructions[j], acc);
+				acc = Apply(instructions[k], acc);
 
-umm
-Sum(u8* visited, umm visited_len)
-{
+				visited[acc] = 1;
+			}
+		}
+	}
+
 	umm result = 0;
 
-	for (umm i = 0; i < visited_len; ++i)
+	for (umm i = 0; i < ARRAY_LEN(visited); ++i)
 	{
 		result += (visited[i] ? i : 0);
 	}
@@ -115,14 +97,19 @@ Sum(u8* visited, umm visited_len)
 	return result;
 }
 
-umm
-Part1(Instruction* instructions, umm instructions_len)
+void
+Visit(Instruction* instructions, umm instructions_len, u8* visited, umm visited_len, umm acc)
 {
-	u8 visited[10000] = {0};
+	if (acc >= visited_len || visited[acc]) return;
 
-	Visit(instructions, instructions_len, &visited[0], ARRAY_LEN(visited), 0, 3);
+	visited[acc] = 1;
 
-	return Sum(visited, ARRAY_LEN(visited));
+	for (umm i = 0; i < instructions_len; ++i)
+	{
+		umm acc_i = Apply(instructions[i], acc);
+		
+		Visit(instructions, instructions_len, visited, visited_len, acc_i);
+	}
 }
 
 umm
@@ -130,9 +117,16 @@ Part2(Instruction* instructions, umm instructions_len)
 {
 	u8 visited[10000] = {0};
 
-	Visit(instructions, instructions_len, &visited[0], ARRAY_LEN(visited), 0, S64_MAX);
+	Visit(instructions, instructions_len, &visited[0], ARRAY_LEN(visited), 0);
 
-	return Sum(visited, ARRAY_LEN(visited));
+	umm result = 0;
+
+	for (umm i = 0; i < ARRAY_LEN(visited); ++i)
+	{
+		result += (visited[i] ? i : 0);
+	}
+
+	return result;
 }
 
 int

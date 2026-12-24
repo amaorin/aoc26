@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdarg.h>
 #include <sys/stat.h>
 
 typedef int8_t  s8;
@@ -221,6 +222,54 @@ String_SkipWhitespace(String input)
 	while (to_skip < input.len && (u8)(input.data[to_skip]-1) < (u8)0x20) ++to_skip;
 
 	return String_Advance(input, to_skip);
+}
+
+bool
+String_EatF(String* input, char* format, ...)
+{
+	String lookahead = *input;
+
+	va_list arglist;
+	va_start(arglist, format);
+
+	char* scan = format;
+	while (*scan != 0)
+	{
+		if (*scan != '%')
+		{
+			if (lookahead.len <= 0 || lookahead.data[0] != *scan)
+			{
+				return false;
+			}
+
+			lookahead = String_Advance(lookahead, 1);
+			++scan;
+		}
+		else
+		{
+			ASSERT(*scan == '%');
+			++scan;
+
+			char c = *scan;
+			++scan;
+
+			if (c == 'u')
+			{
+				u64* n = va_arg(arglist, u64*);
+
+				if (!String_EatU64(&lookahead, n))
+				{
+					return false;
+				}
+			}
+			else NOT_IMPLEMENTED;
+		}
+	}
+
+	va_end(arglist);
+
+	*input = lookahead;
+	return true;
 }
 
 String
